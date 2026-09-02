@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/lib/supabase/database.types";
 import {
   Card,
   CardHeader,
@@ -116,34 +117,35 @@ export default function LaporCsrPage() {
       const nominalNumber = parseFloat(nominal.replace(/[^0-9]/g, "")) || 0;
 
       const { data: report, error: reportErr } = await supabase
-        .from("csr_reports")
-        .insert({
-          company_id: companyId,
-          judul_kegiatan: judulKegiatan.trim(),
-          kategori: kategori,
-          nominal: nominalNumber,
-          non_finansial_desc: jenisBantuan === "non_finansial" ? nonFinansialDesc.trim() : null,
-          tanggal_kegiatan: tanggalKegiatan,
-          penerima_manfaat: penerimaManfaat.trim(),
-          kecamatan: kecamatan,
-          alamat_lokasi: alamatLokasi.trim(),
-          status: "pending",
-        })
-        .select("id")
-        .single();
+  .from("csr_reports")
+  .insert({
+    company_id: companyId,
+    judul: judulKegiatan.trim(),
+    kategori: kategori,
+    deskripsi: deskripsi.trim(),
+    nominal: nominalNumber,
+    is_non_finansial: jenisBantuan === "non_finansial",
+    penerima_manfaat: penerimaManfaat.trim(),
+    lokasi_kecamatan: kecamatan,
+    lokasi_desa: alamatLokasi.trim(),
+    tanggal_pelaksanaan: tanggalKegiatan,
+  })
+  .select("id")
+  .single();
 
-      if (reportErr) {
-        throw new Error("Gagal menyimpan laporan CSR: " + reportErr.message);
-      }
+if (reportErr) {
+  throw new Error("Gagal menyimpan laporan CSR: " + reportErr.message);
+}
 
-      if (evidenceUrl.trim() && report) {
-        await supabase.from("evidence").insert({
-          report_id: report.id,
-          file_url: evidenceUrl.trim(),
-          tipe_evidence: tipeEvidence as "foto" | "kuitansi" | "bukti_transfer" | "surat_rekomendasi" | "lainnya",
-          deskripsi: evidenceDesc.trim() || undefined,
-        });
-      }
+if (evidenceUrl.trim() && report) {
+  await supabase.from("evidence_files").insert({
+    report_id: report.id,
+    file_url: evidenceUrl.trim(),
+    
+    file_type: tipeEvidence as Database["public"]["Enums"]["evidence_type"],
+    deskripsi: evidenceDesc.trim() || null,
+  });
+}
 
       setSuccess(true);
       setTimeout(() => {
