@@ -139,12 +139,10 @@ if (reportErr) {
 
 if (evidenceUrl.trim() && report) {
   await supabase.from("evidence_files").insert({
-    report_id: report.id,
-    file_url: evidenceUrl.trim(),
-    
-    file_type: tipeEvidence as Database["public"]["Enums"]["evidence_type"],
-    deskripsi: evidenceDesc.trim() || null,
-  });
+        report_id: report.id,
+        file_url: evidenceUrl.trim(),
+        file_type: tipeEvidence as Database["public"]["Enums"]["evidence_type"],
+      });
 }
 
       setSuccess(true);
