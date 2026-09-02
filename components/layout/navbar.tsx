@@ -1,12 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const supabase = createClient();
+
+  useEffect(() => {
+    // Initial user fetch
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUser(user);
+    });
+    // Subscribe to auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+    return () => {
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -38,88 +57,65 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="hidden sm:flex items-center gap-2.5">
-          <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Masuk
+        {user ? (
+          <Link href="/perusahaan" className={buttonVariants({ size: "sm" })}>
+            {user.user_metadata?.full_name || user.email}
           </Link>
-          <Link href="/register" className={buttonVariants({ size: "sm" })}>
-            Daftar Akun
-          </Link>
-        </div>
+        ) : (
+          <div className="hidden sm:flex items-center gap-2.5">
+            <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              Masuk
+            </Link>
+            <Link href="/register" className={buttonVariants({ size: "sm" })}>
+              Daftar Akun
+            </Link>
+          </div>
+        )}
 
-        <div className="flex sm:hidden items-center gap-2">
-          <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Masuk
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-md border border-border text-foreground hover:bg-muted"
-            aria-label="Menu"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-        </div>
+        <button
+          className="md:hidden p-2 text-foreground"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Menu"
+        >
+          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            {mobileMenuOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
       </div>
 
       {mobileMenuOpen && (
         <div className="sm:hidden border-b border-border bg-background px-4 py-4 space-y-3">
           <div className="flex flex-col space-y-2 text-sm font-medium">
-            <Link
-              href="#peta"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
-            >
+            <Link href="#peta" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
               Peta Sebaran
             </Link>
-            <Link
-              href="#leaderboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
-            >
+            <Link href="#leaderboard" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
               Leaderboard
             </Link>
-            <Link
-              href="#laporan"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
-            >
+            <Link href="#laporan" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
               Laporan Terverifikasi
             </Link>
-            <Link
-              href="#matching"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
-            >
+            <Link href="#matching" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
               Bursa Kebutuhan
             </Link>
-            <Link
-              href="#alur"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
-            >
+            <Link href="#alur" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
               Alur Kerja
             </Link>
           </div>
           <div className="pt-2 border-t border-border flex flex-col gap-2">
-            <Link
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className={buttonVariants({ className: "w-full" })}
-            >
-              Daftar Akun Baru
-            </Link>
+            {user ? (
+              <Link href="/perusahaan" onClick={() => setMobileMenuOpen(false)} className={buttonVariants({ className: "w-full" })}>
+                {user.user_metadata?.full_name || user.email}
+              </Link>
+            ) : (
+              <Link href="/register" onClick={() => setMobileMenuOpen(false)} className={buttonVariants({ className: "w-full" })}>
+                Daftar Akun Baru
+              </Link>
+            )}
           </div>
         </div>
       )}
