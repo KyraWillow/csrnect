@@ -114,6 +114,10 @@ export default function LaporCsrPage() {
         companyId = newCompany.id;
       }
 
+      if (!companyId) {
+        throw new Error("Gagal mendapatkan ID perusahaan.");
+      }
+
       const nominalNumber = parseFloat(nominal.replace(/[^0-9]/g, "")) || 0;
 
       const { data: report, error: reportErr } = await supabase
