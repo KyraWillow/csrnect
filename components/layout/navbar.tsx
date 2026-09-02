@@ -7,22 +7,21 @@ import type { User } from "@supabase/supabase-js";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const supabase = createClient();
-
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  
 
   useEffect(() => {
+    const supabase = createClient();
+
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUser(user);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user ?? null);
-      }
-    );
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
     return () => {
       subscription?.unsubscribe();
     };
@@ -35,25 +34,43 @@ export function Navbar() {
           <span className="text-xl font-extrabold tracking-tight text-foreground">
             CSR<span className="text-primary">nect</span>
           </span>
-          <Badge variant="outline" className="text-[10px] font-semibold tracking-wider uppercase hidden sm:inline-flex">
+          <Badge
+            variant="outline"
+            className="text-[10px] font-semibold tracking-wider uppercase hidden sm:inline-flex"
+          >
             Kab. Gresik
           </Badge>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-          <Link href="#peta" className="hover:text-foreground transition-colors">
+          <Link
+            href="#peta"
+            className="hover:text-foreground transition-colors"
+          >
             Peta Sebaran
           </Link>
-          <Link href="#leaderboard" className="hover:text-foreground transition-colors">
+          <Link
+            href="#leaderboard"
+            className="hover:text-foreground transition-colors"
+          >
             Leaderboard
           </Link>
-          <Link href="#laporan" className="hover:text-foreground transition-colors">
+          <Link
+            href="#laporan"
+            className="hover:text-foreground transition-colors"
+          >
             Laporan Terverifikasi
           </Link>
-          <Link href="#matching" className="hover:text-foreground transition-colors">
+          <Link
+            href="#matching"
+            className="hover:text-foreground transition-colors"
+          >
             Bursa Kebutuhan
           </Link>
-          <Link href="#alur" className="hover:text-foreground transition-colors">
+          <Link
+            href="#alur"
+            className="hover:text-foreground transition-colors"
+          >
             Alur Kerja
           </Link>
         </nav>
@@ -64,7 +81,10 @@ export function Navbar() {
           </Link>
         ) : (
           <div className="hidden sm:flex items-center gap-2.5">
-            <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link
+              href="/login"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
               Masuk
             </Link>
             <Link href="/register" className={buttonVariants({ size: "sm" })}>
@@ -78,11 +98,26 @@ export function Navbar() {
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label="Menu"
         >
-          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
             {mobileMenuOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             )}
           </svg>
         </button>
@@ -91,29 +126,57 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="sm:hidden border-b border-border bg-background px-4 py-4 space-y-3">
           <div className="flex flex-col space-y-2 text-sm font-medium">
-            <Link href="#peta" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
+            <Link
+              href="#peta"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-2 py-1.5 rounded hover:bg-muted"
+            >
               Peta Sebaran
             </Link>
-            <Link href="#leaderboard" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
+            <Link
+              href="#leaderboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-2 py-1.5 rounded hover:bg-muted"
+            >
               Leaderboard
             </Link>
-            <Link href="#laporan" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
+            <Link
+              href="#laporan"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-2 py-1.5 rounded hover:bg-muted"
+            >
               Laporan Terverifikasi
             </Link>
-            <Link href="#matching" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
+            <Link
+              href="#matching"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-2 py-1.5 rounded hover:bg-muted"
+            >
               Bursa Kebutuhan
             </Link>
-            <Link href="#alur" onClick={() => setMobileMenuOpen(false)} className="px-2 py-1.5 rounded hover:bg-muted">
+            <Link
+              href="#alur"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-2 py-1.5 rounded hover:bg-muted"
+            >
               Alur Kerja
             </Link>
           </div>
           <div className="pt-2 border-t border-border flex flex-col gap-2">
             {user ? (
-              <Link href="/perusahaan" onClick={() => setMobileMenuOpen(false)} className={buttonVariants({ className: "w-full" })}>
+              <Link
+                href="/perusahaan"
+                onClick={() => setMobileMenuOpen(false)}
+                className={buttonVariants({ className: "w-full" })}
+              >
                 {user.user_metadata?.full_name || user.email}
               </Link>
             ) : (
-              <Link href="/register" onClick={() => setMobileMenuOpen(false)} className={buttonVariants({ className: "w-full" })}>
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className={buttonVariants({ className: "w-full" })}
+              >
                 Daftar Akun Baru
               </Link>
             )}
