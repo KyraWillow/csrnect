@@ -16,6 +16,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
+const ROLE_HOME: Record<string, string> = {
+  perusahaan: "/perusahaan",
+  pemerintah: "/pemerintah",
+  masyarakat: "/masyarakat",
+};
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -32,22 +38,38 @@ function LoginForm() {
     setLoading(true);
     setError(null);
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    const { data, error: signInError } = await supabase.auth.signInWithPassword(
+      {
+        email: email.trim(),
+        password,
+      },
+    );
 
     if (signInError) {
       setError(
         signInError.message === "Invalid login credentials"
           ? "Email atau kata sandi tidak sesuai. Silakan periksa kembali."
-          : signInError.message
+          : signInError.message,
       );
       setLoading(false);
       return;
     }
 
-    router.push("/");
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profileError || !profile) {
+      setError(
+        "Profil akun tidak dapat ditemukan. Silakan hubungi administrator.",
+      );
+      setLoading(false);
+      return;
+    }
+
+    router.push(ROLE_HOME[profile.role] ?? "/");
     router.refresh();
   }
 
@@ -124,7 +146,11 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center p-4 bg-muted/20">
-      <Suspense fallback={<div className="text-sm text-muted-foreground">Memuat...</div>}>
+      <Suspense
+        fallback={
+          <div className="text-sm text-muted-foreground">Memuat...</div>
+        }
+      >
         <LoginForm />
       </Suspense>
     </main>

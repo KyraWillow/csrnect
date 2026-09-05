@@ -7,28 +7,59 @@ import type { User } from "@supabase/supabase-js";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
+const ROLE_HOME: Record<string, string> = {
+  perusahaan: "/perusahaan",
+  pemerintah: "/pemerintah",
+  masyarakat: "/masyarakat",
+};
+
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [dashboardHref, setDashboardHref] = useState("/");
 
   useEffect(() => {
     const supabase = createClient();
+    let isMounted = true;
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user);
-    });
+    async function loadUserAndRole() {
+      const {
+        data: { user: authenticatedUser },
+      } = await supabase.auth.getUser();
+
+      if (!isMounted) return;
+      setUser(authenticatedUser);
+
+      if (!authenticatedUser) {
+        setDashboardHref("/");
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", authenticatedUser.id)
+        .maybeSingle();
+
+      if (isMounted) {
+        setDashboardHref(profile ? (ROLE_HOME[profile.role] ?? "/") : "/");
+      }
+    }
+
+    void loadUserAndRole();
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+    } = supabase.auth.onAuthStateChange(() => {
+      void loadUserAndRole();
     });
     return () => {
-      subscription?.unsubscribe();
+      isMounted = false;
+      subscription.unsubscribe();
     };
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <span className="text-xl font-extrabold tracking-tight text-foreground">
@@ -76,7 +107,7 @@ export function Navbar() {
         </nav>
 
         {user ? (
-          <Link href="/perusahaan" className={buttonVariants({ size: "sm" })}>
+          <Link href={dashboardHref} className={buttonVariants({ size: "sm" })}>
             {user.user_metadata?.full_name || user.email}
           </Link>
         ) : (
@@ -165,7 +196,7 @@ export function Navbar() {
           <div className="pt-2 border-t border-border flex flex-col gap-2">
             {user ? (
               <Link
-                href="/perusahaan"
+                href={dashboardHref}
                 onClick={() => setMobileMenuOpen(false)}
                 className={buttonVariants({ className: "w-full" })}
               >
