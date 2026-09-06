@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/lib/supabase/database.types";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -13,72 +15,168 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 
-const SAMPLE_VILLAGE_NEEDS = [
-  {
-    id: "REQ-01",
-    judul: "Pengadaan Sarana Sumur Bor & Filterisasi Air Bersih",
-    desa: "Desa Sukomulyo",
-    kecamatan: "Manyar",
-    kategori: "Infrastruktur & Fasilitas",
-    estimasi: "Rp 180.000.000",
-    target: "450 Kepala Keluarga",
-    tanggal: "24 Feb 2026",
-    deskripsi: "Kebutuhan mendesak penyediaan air bersih layak konsumsi saat musim kemarau untuk warga dusun pesisir.",
-  },
-  {
-    id: "REQ-02",
-    judul: "Pelatihan Digital Marketing & Bantuan Alat Kemasan Bandeng Presto",
-    desa: "Desa Sungonlegowo",
-    kecamatan: "Bungah",
-    kategori: "UMKM & Ekonomi",
-    estimasi: "Rp 95.000.000",
-    target: "35 Pelaku Usaha Olahan Ikan",
-    tanggal: "26 Feb 2026",
-    deskripsi: "Peningkatan kualitas kemasan kedap udara (vacuum) dan standardisasi mutu produk UMKM olahan perikanan desa.",
-  },
-  {
-    id: "REQ-03",
-    judul: "Revitalisasi Ruang Belajar & Pengadaan 20 Unit Komputer PAUD/TK",
-    desa: "Desa Sekapuk",
-    kecamatan: "Ujungpangkah",
-    kategori: "Pendidikan",
-    estimasi: "Rp 140.000.000",
-    target: "120 Anak Usia Dini & Pengajar",
-    tanggal: "01 Mar 2026",
-    deskripsi: "Renovasi atap bocor dan fasilitas penunjang pembelajaran digital anak usia dini di desa penyangga industri.",
-  },
-  {
-    id: "REQ-04",
-    judul: "Penanaman 5.000 Pohon Trembesi & Peneduh Jalan Lingkungan",
-    desa: "Desa Krikilan",
-    kecamatan: "Driyorejo",
-    kategori: "Lingkungan",
-    estimasi: "Rp 85.000.000",
-    target: "Kawasan Pemukiman & Jalur Hijau",
-    tanggal: "15 Feb 2026",
-    deskripsi: "Pencegahan polusi udara debu industri dan penghijauan jalan poros desa sepanjang 4 kilometer.",
-  },
-];
+type Request = Database["public"]["Tables"]["csr_requests"]["Row"];
+type Application = Database["public"]["Tables"]["applications"]["Row"];
+
+function formatCurrency(value: number | null) {
+  if (value === null) return "Anggaran belum dicantumkan";
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
+}
 
 export default function BursaKebutuhanPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
-  const [selectedKecamatan, setSelectedKecamatan] = useState<string>("Semua");
+  const supabase = useMemo(() => createClient(), []);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [hasCompany, setHasCompany] = useState(false);
+  const [requests, setRequests] = useState<Request[]>([]);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const [selectedKecamatan, setSelectedKecamatan] = useState("Semua");
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [applyingRequestId, setApplyingRequestId] = useState<string | null>(
+    null,
+  );
 
-  const categories = [
-    "Semua",
-    "Infrastruktur & Fasilitas",
-    "UMKM & Ekonomi",
-    "Pendidikan",
-    "Lingkungan",
-  ];
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+    if (userError || !user) {
+      setLoadError(
+        userError?.message ?? "Sesi akun berakhir. Silakan masuk kembali.",
+      );
+      setIsLoading(false);
+      return;
+    }
+    setUserId(user.id);
 
-  const filteredNeeds = SAMPLE_VILLAGE_NEEDS.filter((item) => {
-    const matchesCat =
-      selectedCategory === "Semua" ? true : item.kategori === selectedCategory;
-    const matchesKec =
-      selectedKecamatan === "Semua" ? true : item.kecamatan === selectedKecamatan;
-    return matchesCat && matchesKec;
-  });
+    const [companyResult, requestsResult, applicationsResult] =
+      await Promise.all([
+        supabase
+          .from("companies")
+          .select("id")
+          .eq("profile_id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("csr_requests")
+          .select("*")
+          .eq("tipe", "kebutuhan")
+          .eq("status", "open")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("applications")
+          .select("*")
+          .eq("applicant_id", user.id)
+          .order("created_at", { ascending: false }),
+      ]);
+    if (
+      companyResult.error ||
+      requestsResult.error ||
+      applicationsResult.error
+    ) {
+      setLoadError(
+        companyResult.error?.message ??
+          requestsResult.error?.message ??
+          applicationsResult.error?.message ??
+          "Data belum dapat dimuat.",
+      );
+    } else {
+      setHasCompany(Boolean(companyResult.data));
+      setRequests(requestsResult.data);
+      setApplications(applicationsResult.data);
+    }
+    setIsLoading(false);
+  }, [supabase]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const categories = useMemo(
+    () => [
+      "Semua",
+      ...Array.from(
+        new Set(requests.map((request) => request.kategori)),
+      ).sort(),
+    ],
+    [requests],
+  );
+  const kecamatan = useMemo(
+    () => [
+      "Semua",
+      ...Array.from(
+        new Set(requests.map((request) => request.lokasi_kecamatan)),
+      ).sort(),
+    ],
+    [requests],
+  );
+  const filteredNeeds = useMemo(
+    () =>
+      requests.filter(
+        (request) =>
+          (selectedCategory === "Semua" ||
+            request.kategori === selectedCategory) &&
+          (selectedKecamatan === "Semua" ||
+            request.lokasi_kecamatan === selectedKecamatan),
+      ),
+    [requests, selectedCategory, selectedKecamatan],
+  );
+  const applicationsByRequest = useMemo(
+    () =>
+      new Map(
+        applications.map((application) => [
+          application.request_id,
+          application,
+        ]),
+      ),
+    [applications],
+  );
+
+  async function applyToRequest(request: Request) {
+    if (!userId || !hasCompany) {
+      setActionError(
+        "Profil perusahaan belum tersedia. Lengkapi profil atau buat laporan CSR terlebih dahulu.",
+      );
+      return;
+    }
+    setApplyingRequestId(request.id);
+    setActionError(null);
+    const { data, error } = await supabase
+      .from("applications")
+      .insert({
+        request_id: request.id,
+        applicant_id: userId,
+        pesan: "Perusahaan berminat mendanai proposal ini.",
+      })
+      .select()
+      .single();
+    if (error) {
+      setActionError(
+        error.code === "23505"
+          ? "Anda sudah mengajukan pendanaan untuk proposal ini."
+          : `Gagal mengajukan pendanaan: ${error.message}`,
+      );
+    } else {
+      setApplications((current) => [data, ...current]);
+    }
+    setApplyingRequestId(null);
+  }
 
   return (
     <div className="space-y-6">
@@ -88,10 +186,10 @@ export default function BursaKebutuhanPage() {
             Bursa Kebutuhan CSR Desa
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Telusuri proposal kebutuhan riil masyarakat dan pemerintah desa di Kabupaten Gresik yang membutuhkan pendanaan CSR.
+            Telusuri proposal kebutuhan riil masyarakat dan pemerintah desa di
+            Kabupaten Gresik yang membutuhkan pendanaan CSR.
           </p>
         </div>
-
         <Link
           href="/perusahaan/lapor"
           className={buttonVariants({ size: "default" })}
@@ -99,81 +197,134 @@ export default function BursaKebutuhanPage() {
           + Lapor Program Mandiri
         </Link>
       </div>
-
+      {loadError && (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+          Gagal memuat bursa kebutuhan: {loadError}
+        </p>
+      )}
+      {actionError && (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+          {actionError}
+        </p>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-border bg-card">
         <div className="flex flex-wrap gap-1.5">
-          {categories.map((cat) => (
+          {categories.map((category) => (
             <button
-              key={cat}
+              key={category}
               type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                selectedCategory === cat
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background text-muted-foreground border-border hover:bg-muted"
-              }`}
+              onClick={() => setSelectedCategory(category)}
+              className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${selectedCategory === category ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:bg-muted"}`}
             >
-              {cat}
+              {category}
             </button>
           ))}
         </div>
-
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground whitespace-nowrap">Filter Wilayah:</span>
+          <label
+            htmlFor="kecamatan"
+            className="text-xs text-muted-foreground whitespace-nowrap"
+          >
+            Filter Wilayah:
+          </label>
           <select
+            id="kecamatan"
             value={selectedKecamatan}
-            onChange={(e) => setSelectedKecamatan(e.target.value)}
+            onChange={(event) => setSelectedKecamatan(event.target.value)}
             className="h-8 rounded-lg border border-border bg-background px-2.5 py-1 text-xs outline-none"
           >
             <option value="Semua">Seluruh Kecamatan</option>
-            <option value="Manyar">Kec. Manyar</option>
-            <option value="Bungah">Kec. Bungah</option>
-            <option value="Ujungpangkah">Kec. Ujungpangkah</option>
-            <option value="Driyorejo">Kec. Driyorejo</option>
+            {kecamatan.slice(1).map((value) => (
+              <option key={value} value={value}>
+                Kec. {value}
+              </option>
+            ))}
           </select>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredNeeds.map((need) => (
-          <Card key={need.id} className="border-border shadow-xs flex flex-col justify-between">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <Badge variant="secondary" className="text-xs">
-                  {need.kategori}
-                </Badge>
-                <span className="text-xs font-bold text-foreground">
-                  Estimasi: {need.estimasi}
-                </span>
-              </div>
-              <CardTitle className="text-base font-bold">
-                {need.judul}
-              </CardTitle>
-              <CardDescription className="text-xs font-medium text-foreground/80">
-                Diajukan oleh: {need.desa} &bull; Kec. {need.kecamatan}
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="text-xs text-muted-foreground space-y-2 pb-4">
-              <p className="leading-relaxed">{need.deskripsi}</p>
-              <div className="pt-2 border-t border-border flex justify-between text-[11px]">
-                <span>Target Manfaat: <strong>{need.target}</strong></span>
-                <span>Diajukan: {need.tanggal}</span>
-              </div>
-            </CardContent>
-
-            <CardFooter className="pt-3 border-t border-border flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">Status: <strong>Mencari Mitra</strong></span>
-              <Link
-                href="/perusahaan/lapor"
-                className={buttonVariants({ size: "sm" })}
+      {isLoading ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          Memuat proposal kebutuhan...
+        </p>
+      ) : filteredNeeds.length === 0 ? (
+        <div className="rounded-xl border border-dashed p-8 text-center">
+          <p className="font-medium">
+            Belum ada proposal kebutuhan yang sesuai.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Coba ubah filter atau periksa kembali nanti.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredNeeds.map((need) => {
+            const application = applicationsByRequest.get(need.id);
+            return (
+              <Card
+                key={need.id}
+                className="border-border shadow-xs flex flex-col justify-between"
               >
-                Danai Proposal Ini &rarr;
-              </Link>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <Badge variant="secondary" className="text-xs">
+                      {need.kategori}
+                    </Badge>
+                    <span className="text-xs font-bold text-foreground">
+                      Estimasi: {formatCurrency(need.estimasi_anggaran)}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base font-bold">
+                    {need.judul}
+                  </CardTitle>
+                  <CardDescription className="text-xs font-medium text-foreground/80">
+                    Diajukan oleh:{" "}
+                    {need.lokasi_desa ?? "Desa belum dicantumkan"} • Kec.{" "}
+                    {need.lokasi_kecamatan}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="text-xs text-muted-foreground space-y-2 pb-4">
+                  <p className="leading-relaxed">{need.deskripsi}</p>
+                  <div className="pt-2 border-t border-border flex justify-between text-[11px]">
+                    <span>Proposal kebutuhan desa</span>
+                    <span>Diajukan: {formatDate(need.created_at)}</span>
+                  </div>
+                </CardContent>
+                <CardFooter className="pt-3 border-t border-border flex items-center justify-between gap-3">
+                  <span className="text-xs text-muted-foreground">
+                    Status:{" "}
+                    <strong>
+                      {application
+                        ? application.status === "accepted"
+                          ? "Pendanaan disetujui"
+                          : application.status === "rejected"
+                            ? "Pengajuan ditolak"
+                            : "Pengajuan terkirim"
+                        : "Mencari Mitra"}
+                    </strong>
+                  </span>
+                  <Button
+                    size="sm"
+                    disabled={
+                      Boolean(application) || applyingRequestId === need.id
+                    }
+                    onClick={() => void applyToRequest(need)}
+                  >
+                    {applyingRequestId === need.id
+                      ? "Mengirim..."
+                      : application
+                        ? application.status === "applied"
+                          ? "Proposal Terkirim"
+                          : application.status === "accepted"
+                            ? "Pendanaan Disetujui"
+                            : "Pengajuan Ditolak"
+                        : "Danai Proposal Ini →"}
+                  </Button>
+                </CardFooter>
+              </Card>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

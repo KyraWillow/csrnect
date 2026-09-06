@@ -8,7 +8,8 @@ import type { CsrPoint } from "./csr-map-types";
 
 const defaultIcon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconRetinaUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
@@ -26,7 +27,7 @@ export default function MapInner({ points }: { points: CsrPoint[] }) {
       center={[-7.161, 112.61]}
       zoom={11}
       scrollWheelZoom={false}
-      className="h-[460px] w-full z-0"
+      className="h-115 w-full z-0"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -36,7 +37,9 @@ export default function MapInner({ points }: { points: CsrPoint[] }) {
         <Marker key={p.id} position={[p.lat, p.lng]} icon={defaultIcon}>
           <Popup>
             <div className="p-1 space-y-1.5 text-xs font-sans">
-              <div className="font-bold text-sm text-zinc-900">{p.namaProgram}</div>
+              <div className="font-bold text-sm text-zinc-900">
+                {p.namaProgram}
+              </div>
               <div className="text-zinc-600 font-medium">{p.perusahaan}</div>
               <div className="flex items-center gap-2 pt-1">
                 <span className="bg-zinc-100 text-zinc-800 font-semibold px-2 py-0.5 rounded border border-zinc-200">
@@ -47,6 +50,11 @@ export default function MapInner({ points }: { points: CsrPoint[] }) {
               <div className="text-zinc-500 pt-1 border-t border-zinc-200 mt-1.5">
                 Kec. {p.kecamatan} &bull; {p.tanggal}
               </div>
+              {p.locationSource === "district" && (
+                <div className="text-amber-700 text-[11px]">
+                  Lokasi perkiraan titik tengah kecamatan
+                </div>
+              )}
             </div>
           </Popup>
         </Marker>

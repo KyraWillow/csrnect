@@ -62,9 +62,11 @@ export default function LaporCsrPage() {
   const [nonFinansialDesc, setNonFinansialDesc] = useState("");
   const [kecamatan, setKecamatan] = useState("Manyar");
   const [alamatLokasi, setAlamatLokasi] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
   const [penerimaManfaat, setPenerimaManfaat] = useState("");
   const [tanggalKegiatan, setTanggalKegiatan] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [deskripsi, setDeskripsi] = useState("");
 
@@ -102,14 +104,18 @@ export default function LaporCsrPage() {
           .from("companies")
           .insert({
             profile_id: user.id,
-            nama_perusahaan: user.user_metadata?.full_name || "Perusahaan Industri",
+            nama_perusahaan:
+              user.user_metadata?.full_name || "Perusahaan Industri",
             kecamatan: kecamatan,
           })
           .select("id")
           .single();
 
         if (createCompanyErr) {
-          throw new Error("Gagal menginisialisasi profil perusahaan: " + createCompanyErr.message);
+          throw new Error(
+            "Gagal menginisialisasi profil perusahaan: " +
+              createCompanyErr.message,
+          );
         }
         companyId = newCompany.id;
       }
@@ -121,40 +127,46 @@ export default function LaporCsrPage() {
       const nominalNumber = parseFloat(nominal.replace(/[^0-9]/g, "")) || 0;
 
       const { data: report, error: reportErr } = await supabase
-  .from("csr_reports")
-  .insert({
-    company_id: companyId,
-    judul: judulKegiatan.trim(),
-    kategori: kategori,
-    deskripsi: deskripsi.trim(),
-    nominal: nominalNumber,
-    is_non_finansial: jenisBantuan === "non_finansial",
-    penerima_manfaat: penerimaManfaat.trim(),
-    lokasi_kecamatan: kecamatan,
-    lokasi_desa: alamatLokasi.trim(),
-    tanggal_pelaksanaan: tanggalKegiatan,
-  })
-  .select("id")
-  .single();
+        .from("csr_reports")
+        .insert({
+          company_id: companyId,
+          judul: judulKegiatan.trim(),
+          kategori: kategori,
+          deskripsi: deskripsi.trim(),
+          nominal: nominalNumber,
+          is_non_finansial: jenisBantuan === "non_finansial",
+          penerima_manfaat: penerimaManfaat.trim(),
+          lokasi_kecamatan: kecamatan,
+          lokasi_desa: alamatLokasi.trim(),
+          lat: latitude.trim() ? Number(latitude) : null,
+          lng: longitude.trim() ? Number(longitude) : null,
+          tanggal_pelaksanaan: tanggalKegiatan,
+        })
+        .select("id")
+        .single();
 
-if (reportErr) {
-  throw new Error("Gagal menyimpan laporan CSR: " + reportErr.message);
-}
+      if (reportErr) {
+        throw new Error("Gagal menyimpan laporan CSR: " + reportErr.message);
+      }
 
-if (evidenceUrl.trim() && report) {
-  await supabase.from("evidence_files").insert({
-        report_id: report.id,
-        file_url: evidenceUrl.trim(),
-        file_type: tipeEvidence as Database["public"]["Enums"]["evidence_type"],
-      });
-}
+      if (evidenceUrl.trim() && report) {
+        await supabase.from("evidence_files").insert({
+          report_id: report.id,
+          file_url: evidenceUrl.trim(),
+          file_type:
+            tipeEvidence as Database["public"]["Enums"]["evidence_type"],
+        });
+      }
 
       setSuccess(true);
       setTimeout(() => {
         router.push("/perusahaan/riwayat");
       }, 1500);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan sistem saat menyimpan laporan.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Terjadi kesalahan sistem saat menyimpan laporan.";
       setError(msg);
       setLoading(false);
     }
@@ -168,7 +180,8 @@ if (evidenceUrl.trim() && report) {
             Formulir Pelaporan Program CSR
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Laporkan kontribusi program CSR perusahaan untuk diverifikasi oleh BAPPEDA Kabupaten Gresik.
+            Laporkan kontribusi program CSR perusahaan untuk diverifikasi oleh
+            BAPPEDA Kabupaten Gresik.
           </p>
         </div>
 
@@ -182,7 +195,9 @@ if (evidenceUrl.trim() && report) {
 
       <Card className="border-border shadow-xs bg-card">
         <CardHeader>
-          <CardTitle className="text-lg font-bold">Rincian Laporan Program</CardTitle>
+          <CardTitle className="text-lg font-bold">
+            Rincian Laporan Program
+          </CardTitle>
           <CardDescription className="text-xs">
             Pastikan data diisi sesuai dokumen riil pelaksanaan di lapangan.
           </CardDescription>
@@ -192,7 +207,9 @@ if (evidenceUrl.trim() && report) {
           <CardContent className="space-y-5">
             {success && (
               <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800">
-                Laporan berhasil dikirim dan kini berstatus <strong>Menunggu Verifikasi Pemerintah</strong>. Mengalihkan ke riwayat...
+                Laporan berhasil dikirim dan kini berstatus{" "}
+                <strong>Menunggu Verifikasi Pemerintah</strong>. Mengalihkan ke
+                riwayat...
               </div>
             )}
 
@@ -204,7 +221,8 @@ if (evidenceUrl.trim() && report) {
 
             <div className="space-y-2">
               <Label htmlFor="judulKegiatan">
-                Nama Program / Judul Kegiatan <span className="text-destructive">*</span>
+                Nama Program / Judul Kegiatan{" "}
+                <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="judulKegiatan"
@@ -248,7 +266,9 @@ if (evidenceUrl.trim() && report) {
                   className="w-full h-9 rounded-3xl border border-border bg-card px-3 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                 >
                   <option value="finansial">Finansial / Anggaran Dana</option>
-                  <option value="non_finansial">Non-Finansial / Barang &amp; Sarana Fisik</option>
+                  <option value="non_finansial">
+                    Non-Finansial / Barang &amp; Sarana Fisik
+                  </option>
                 </select>
               </div>
             </div>
@@ -256,7 +276,8 @@ if (evidenceUrl.trim() && report) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="nominal">
-                  Nilai Bantuan / Estimasi Anggaran (Rp) <span className="text-destructive">*</span>
+                  Nilai Bantuan / Estimasi Anggaran (Rp){" "}
+                  <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="nominal"
@@ -287,7 +308,8 @@ if (evidenceUrl.trim() && report) {
             {jenisBantuan === "non_finansial" && (
               <div className="space-y-2">
                 <Label htmlFor="nonFinansialDesc">
-                  Rincian Bantuan Barang / Jasa Fisik <span className="text-destructive">*</span>
+                  Rincian Bantuan Barang / Jasa Fisik{" "}
+                  <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="nonFinansialDesc"
@@ -303,7 +325,8 @@ if (evidenceUrl.trim() && report) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="kecamatan">
-                  Kecamatan Target di Kab. Gresik <span className="text-destructive">*</span>
+                  Kecamatan Target di Kab. Gresik{" "}
+                  <span className="text-destructive">*</span>
                 </Label>
                 <select
                   id="kecamatan"
@@ -348,6 +371,39 @@ if (evidenceUrl.trim() && report) {
               />
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="latitude">Latitude Lokasi (opsional)</Label>
+                <Input
+                  id="latitude"
+                  name="latitude"
+                  type="number"
+                  step="any"
+                  value={latitude}
+                  onChange={(e) => setLatitude(e.target.value)}
+                  placeholder="Contoh: -7.1124"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="longitude">Longitude Lokasi (opsional)</Label>
+                <Input
+                  id="longitude"
+                  name="longitude"
+                  type="number"
+                  step="any"
+                  value={longitude}
+                  onChange={(e) => setLongitude(e.target.value)}
+                  placeholder="Contoh: 112.5932"
+                />
+              </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground -mt-2">
+              Isi koordinat lokasi pelaksanaan agar titik program tampil presisi
+              pada peta sebaran. Jika dikosongkan, peta akan memakai titik
+              perkiraan kecamatan.
+            </p>
+
             <div className="space-y-2">
               <Label htmlFor="deskripsi">
                 Deskripsi Program &amp; Dampak yang Dihasilkan
@@ -368,7 +424,8 @@ if (evidenceUrl.trim() && report) {
                   Unggah Dokumen Bukti Fisik (*Evidence-Based Verification*)
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Lampirkan tautan atau berkas bukti foto lapangan, kuitansi, atau berita acara serah terima sebagai syarat validasi Pemkab.
+                  Lampirkan tautan atau berkas bukti foto lapangan, kuitansi,
+                  atau berita acara serah terima sebagai syarat validasi Pemkab.
                 </p>
               </div>
 
@@ -382,16 +439,26 @@ if (evidenceUrl.trim() && report) {
                     onChange={(e) => setTipeEvidence(e.target.value)}
                     className="w-full h-9 rounded-3xl border border-border bg-card px-3 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                   >
-                    <option value="foto">Foto Dokumentasi Kegiatan Lapangan</option>
-                    <option value="kuitansi">Kuitansi / Bukti Pembayaran</option>
-                    <option value="bukti_transfer">Bukti Transfer Bank Resmi</option>
-                    <option value="surat_rekomendasi">Berita Acara / Surat Rekomendasi Desa</option>
+                    <option value="foto">
+                      Foto Dokumentasi Kegiatan Lapangan
+                    </option>
+                    <option value="kuitansi">
+                      Kuitansi / Bukti Pembayaran
+                    </option>
+                    <option value="bukti_transfer">
+                      Bukti Transfer Bank Resmi
+                    </option>
+                    <option value="surat_rekomendasi">
+                      Berita Acara / Surat Rekomendasi Desa
+                    </option>
                     <option value="lainnya">Dokumen Lainnya</option>
                   </select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="evidenceUrl">Tautan / Nama Berkas Bukti</Label>
+                  <Label htmlFor="evidenceUrl">
+                    Tautan / Nama Berkas Bukti
+                  </Label>
                   <Input
                     id="evidenceUrl"
                     name="evidenceUrl"
@@ -417,7 +484,8 @@ if (evidenceUrl.trim() && report) {
 
           <CardFooter className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border pt-4">
             <p className="text-xs text-muted-foreground">
-              Laporan yang dikirim akan direview secara berkala oleh tim verifikator daerah.
+              Laporan yang dikirim akan direview secara berkala oleh tim
+              verifikator daerah.
             </p>
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
