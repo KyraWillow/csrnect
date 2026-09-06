@@ -194,16 +194,16 @@ export default function PerusahaanDashboardPage() {
             pemerintah, dan reputasi perusahaan.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
           <Link
             href="/perusahaan/lapor"
-            className={buttonVariants({ size: "default" })}
+            className={`${buttonVariants({ size: "default" })} w-full sm:w-auto`}
           >
             + Buat Laporan CSR Baru
           </Link>
           <Link
             href="/perusahaan/bursa"
-            className={buttonVariants({ variant: "outline", size: "default" })}
+            className={`${buttonVariants({ variant: "outline", size: "default" })} w-full sm:w-auto`}
           >
             Bursa Kebutuhan Desa
           </Link>
@@ -287,7 +287,7 @@ export default function PerusahaanDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <Card className="border-border shadow-xs">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle className="text-base font-bold">
                   Laporan CSR Terkini
@@ -305,7 +305,7 @@ export default function PerusahaanDashboardPage() {
               </Link>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table className="min-w-175">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Program</TableHead>

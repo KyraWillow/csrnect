@@ -22,7 +22,7 @@ import {
 const MapInner = dynamic(() => import("./map-inner"), {
   ssr: false,
   loading: () => (
-    <div className="h-115 w-full flex items-center justify-center bg-muted/40 text-muted-foreground text-sm font-medium">
+    <div className="flex h-80 w-full items-center justify-center bg-muted/40 px-6 text-center text-sm font-medium text-muted-foreground sm:h-115">
       Memuat Peta Sebaran Wilayah Kabupaten Gresik...
     </div>
   ),
@@ -55,7 +55,7 @@ const formatDate = (value: string) => {
 
 function MapMessage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-115 w-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+    <div className="flex h-80 w-full items-center justify-center p-6 text-center text-sm text-muted-foreground sm:h-115">
       {children}
     </div>
   );
@@ -195,11 +195,11 @@ export function CsrMap() {
 
   return (
     <Card className="overflow-hidden border border-border shadow-xs rounded-2xl">
-      <CardHeader className="border-b border-border pb-4">
+      <CardHeader className="border-b border-border p-4 pb-4 sm:p-6 sm:pb-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-lg font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-base font-bold leading-snug sm:text-lg">
                 Peta Titik Penyaluran CSR Kabupaten Gresik
               </CardTitle>
               <Badge variant="secondary" className="text-xs font-semibold">
@@ -212,13 +212,13 @@ export function CsrMap() {
             </CardDescription>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="-mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:p-0">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   selectedCategory === cat
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-background text-muted-foreground border-border hover:bg-muted"

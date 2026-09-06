@@ -158,7 +158,7 @@ export default function RiwayatLaporanPage() {
         </div>
         <Link
           href="/perusahaan/lapor"
-          className={buttonVariants({ size: "default" })}
+          className={`${buttonVariants({ size: "default" })} w-full sm:w-auto`}
         >
           + Buat Laporan Baru
         </Link>
@@ -200,7 +200,7 @@ export default function RiwayatLaporanPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table className="min-w-225">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-28">ID Laporan</TableHead>

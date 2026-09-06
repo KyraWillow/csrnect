@@ -318,8 +318,8 @@ export default function MasyarakatPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">
               Kebutuhan & Kemitraan CSR
             </h1>
             <Badge variant="outline" className="text-xs">
@@ -331,8 +331,9 @@ export default function MasyarakatPage() {
             yang relevan.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Button
+            className="w-full sm:w-auto"
             variant="outline"
             onClick={() => void loadData()}
             disabled={isLoading}
@@ -343,6 +344,7 @@ export default function MasyarakatPage() {
             Muat ulang
           </Button>
           <Button
+            className="w-full sm:w-auto"
             onClick={() => {
               setActionError(null);
               setCreateOpen(true);
@@ -410,7 +412,7 @@ export default function MasyarakatPage() {
       </div>
 
       <Tabs defaultValue="kebutuhan" className="gap-5">
-        <TabsList>
+        <TabsList className="max-w-full self-start overflow-x-auto">
           <TabsTrigger value="kebutuhan">Kebutuhan saya</TabsTrigger>
           <TabsTrigger value="tawaran">Tawaran perusahaan</TabsTrigger>
         </TabsList>
@@ -507,11 +509,12 @@ export default function MasyarakatPage() {
                                       "Tidak ada pesan tambahan."}
                                   </p>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex w-full items-center gap-2 sm:w-auto">
                                   {application.status === "applied" &&
                                   request.status === "open" ? (
                                     <>
                                       <Button
+                                        className="flex-1 sm:flex-none"
                                         size="sm"
                                         variant="outline"
                                         disabled={isSaving}
@@ -525,6 +528,7 @@ export default function MasyarakatPage() {
                                         Tolak
                                       </Button>
                                       <Button
+                                        className="flex-1 sm:flex-none"
                                         size="sm"
                                         disabled={isSaving}
                                         onClick={() =>
@@ -764,6 +768,7 @@ export default function MasyarakatPage() {
             )}
             <DialogFooter>
               <Button
+                className="w-full sm:w-auto"
                 type="button"
                 variant="outline"
                 onClick={() => setCreateOpen(false)}
@@ -771,7 +776,11 @@ export default function MasyarakatPage() {
               >
                 Batal
               </Button>
-              <Button type="submit" disabled={isSaving}>
+              <Button
+                className="w-full sm:w-auto"
+                type="submit"
+                disabled={isSaving}
+              >
                 {isSaving ? "Mengirim..." : "Kirim pengajuan"}
               </Button>
             </DialogFooter>
@@ -804,6 +813,7 @@ export default function MasyarakatPage() {
             )}
             <DialogFooter>
               <Button
+                className="w-full sm:w-auto"
                 type="button"
                 variant="outline"
                 onClick={() => setApplyRequest(null)}
@@ -811,7 +821,11 @@ export default function MasyarakatPage() {
               >
                 Batal
               </Button>
-              <Button type="submit" disabled={isSaving}>
+              <Button
+                className="w-full sm:w-auto"
+                type="submit"
+                disabled={isSaving}
+              >
                 <Send className="size-4" />
                 {isSaving ? "Mengirim..." : "Kirim proposal"}
               </Button>

@@ -27,7 +27,7 @@ export default function MapInner({ points }: { points: CsrPoint[] }) {
       center={[-7.161, 112.61]}
       zoom={11}
       scrollWheelZoom={false}
-      className="h-115 w-full z-0"
+      className="h-80 w-full z-0 sm:h-115"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -36,7 +36,7 @@ export default function MapInner({ points }: { points: CsrPoint[] }) {
       {points.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lng]} icon={defaultIcon}>
           <Popup>
-            <div className="p-1 space-y-1.5 text-xs font-sans">
+            <div className="max-w-56 space-y-1.5 break-words p-1 font-sans text-xs sm:max-w-xs">
               <div className="font-bold text-sm text-zinc-900">
                 {p.namaProgram}
               </div>

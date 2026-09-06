@@ -192,7 +192,7 @@ export default function BursaKebutuhanPage() {
         </div>
         <Link
           href="/perusahaan/lapor"
-          className={buttonVariants({ size: "default" })}
+          className={`${buttonVariants({ size: "default" })} w-full sm:w-auto`}
         >
           + Lapor Program Mandiri
         </Link>
@@ -220,7 +220,7 @@ export default function BursaKebutuhanPage() {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <label
             htmlFor="kecamatan"
             className="text-xs text-muted-foreground whitespace-nowrap"
@@ -231,7 +231,7 @@ export default function BursaKebutuhanPage() {
             id="kecamatan"
             value={selectedKecamatan}
             onChange={(event) => setSelectedKecamatan(event.target.value)}
-            className="h-8 rounded-lg border border-border bg-background px-2.5 py-1 text-xs outline-none"
+            className="h-8 w-full rounded-lg border border-border bg-background px-2.5 py-1 text-xs outline-none sm:w-auto"
           >
             <option value="Semua">Seluruh Kecamatan</option>
             {kecamatan.slice(1).map((value) => (
@@ -265,7 +265,7 @@ export default function BursaKebutuhanPage() {
                 className="border-border shadow-xs flex flex-col justify-between"
               >
                 <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 mb-2">
                     <Badge variant="secondary" className="text-xs">
                       {need.kategori}
                     </Badge>
@@ -289,7 +289,7 @@ export default function BursaKebutuhanPage() {
                     <span>Diajukan: {formatDate(need.created_at)}</span>
                   </div>
                 </CardContent>
-                <CardFooter className="pt-3 border-t border-border flex items-center justify-between gap-3">
+                <CardFooter className="flex flex-col items-stretch gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-xs text-muted-foreground">
                     Status:{" "}
                     <strong>
@@ -308,6 +308,7 @@ export default function BursaKebutuhanPage() {
                       Boolean(application) || applyingRequestId === need.id
                     }
                     onClick={() => void applyToRequest(need)}
+                    className="w-full sm:w-auto"
                   >
                     {applyingRequestId === need.id
                       ? "Mengirim..."

@@ -96,10 +96,10 @@ export default async function Home() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
       <main className="flex-1">
-        <section className="border-b border-border bg-card py-12 md:py-18">
+        <section className="border-b border-border bg-card py-8 sm:py-12 md:py-18">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="text-xs font-semibold">
                   Gresik Inovasi Kompetisi (GIK) 2026
                 </Badge>
@@ -107,28 +107,42 @@ export default async function Home() {
                   Transparansi & Akuntabilitas
                 </Badge>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+              <h1 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
                 Sistem Pemantauan & Kolaborasi CSR Kabupaten Gresik
               </h1>
-              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-lg">
                 Menghubungkan Pemerintah Kabupaten Gresik, pelaku industri, dan
                 masyarakat dalam satu ekosistem pelaporan berbasis bukti,
                 pemantauan kepatuhan, serta pencocokan kebutuhan bantuan yang
                 tepat sasaran.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link href="#peta" className={buttonVariants({ size: "lg" })}>
+              <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                <Link
+                  href="#peta"
+                  className={buttonVariants({
+                    size: "lg",
+                    className: "w-full sm:w-auto",
+                  })}
+                >
                   Jelajahi Peta Sebaran
                 </Link>
                 <Link
                   href="#leaderboard"
-                  className={buttonVariants({ variant: "outline", size: "lg" })}
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full sm:w-auto",
+                  })}
                 >
                   Lihat Leaderboard Perusahaan
                 </Link>
                 <Link
                   href="/login"
-                  className={buttonVariants({ variant: "ghost", size: "lg" })}
+                  className={buttonVariants({
+                    variant: "ghost",
+                    size: "lg",
+                    className: "w-full sm:w-auto",
+                  })}
                 >
                   Masuk ke Portal
                 </Link>
@@ -154,7 +168,7 @@ export default async function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
                   <CardDescription className="text-xs font-semibold uppercase tracking-wider">
                     Total Dana CSR Terverifikasi
                   </CardDescription>
@@ -167,7 +181,7 @@ export default async function Home() {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
                   <CardDescription className="text-xs font-semibold uppercase tracking-wider">
                     Program CSR Terealisasi
                   </CardDescription>
@@ -180,7 +194,7 @@ export default async function Home() {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
                   <CardDescription className="text-xs font-semibold uppercase tracking-wider">
                     Perusahaan Melapor
                   </CardDescription>
@@ -198,7 +212,7 @@ export default async function Home() {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
                   <CardDescription className="text-xs font-semibold uppercase tracking-wider">
                     Wilayah Terjangkau
                   </CardDescription>
@@ -235,8 +249,8 @@ export default async function Home() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="max-w-2xl">
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-bold tracking-tight sm:text-3xl">
                   Leaderboard Kepatuhan & Kontribusi
                 </h2>
                 <Badge variant="outline" className="text-xs">
@@ -248,11 +262,17 @@ export default async function Home() {
               </p>
             </div>
             <Tabs defaultValue="nominal">
-              <TabsList className="mb-4">
-                <TabsTrigger value="nominal">
+              <TabsList className="mb-4 flex h-auto w-full justify-start gap-1 overflow-x-auto p-1 sm:w-auto">
+                <TabsTrigger
+                  value="nominal"
+                  className="shrink-0 text-xs sm:text-sm"
+                >
                   Berdasarkan Total Nominal
                 </TabsTrigger>
-                <TabsTrigger value="frekuensi">
+                <TabsTrigger
+                  value="frekuensi"
+                  className="shrink-0 text-xs sm:text-sm"
+                >
                   Berdasarkan Frekuensi
                 </TabsTrigger>
               </TabsList>
@@ -285,8 +305,8 @@ export default async function Home() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {reports.slice(0, 3).map((report) => (
                   <Card key={report.id} className="flex flex-col">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between gap-2 mb-2">
+                    <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-3">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <Badge variant="secondary" className="text-xs">
                           {report.kategori}
                         </Badge>
@@ -466,8 +486,8 @@ function LeaderboardTable({
   return (
     <Card>
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <Table>
+        <div className="overflow-x-auto overscroll-x-contain">
+          <Table className="min-w-162">
             <TableHeader>
               <TableRow>
                 <TableHead>Peringkat</TableHead>
@@ -537,7 +557,7 @@ function RequestColumn({
 }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-bold">
           {title}{" "}
           <span className="text-muted-foreground font-normal">
@@ -554,8 +574,8 @@ function RequestColumn({
         <div className="space-y-3">
           {items.map((item) => (
             <Card key={item.id}>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
+              <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="text-[10px]">
                     {item.kategori}
                   </Badge>
@@ -575,7 +595,11 @@ function RequestColumn({
               <CardFooter className="pt-0">
                 <Link
                   href="/login"
-                  className={buttonVariants({ size: "xs", variant: "outline" })}
+                  className={buttonVariants({
+                    size: "xs",
+                    variant: "outline",
+                    className: "w-full sm:w-auto",
+                  })}
                 >
                   {action}
                 </Link>

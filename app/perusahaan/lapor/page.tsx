@@ -174,7 +174,7 @@ export default function LaporCsrPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Formulir Pelaporan Program CSR
@@ -187,7 +187,7 @@ export default function LaporCsrPage() {
 
         <Link
           href="/perusahaan"
-          className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+          className="text-xs font-semibold text-muted-foreground hover:text-foreground self-start sm:self-auto"
         >
           &larr; Kembali ke Dashboard
         </Link>
@@ -482,22 +482,27 @@ export default function LaporCsrPage() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border pt-4">
+          <CardFooter className="flex flex-col items-stretch gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">
               Laporan yang dikirim akan direview secara berkala oleh tim
               verifikator daerah.
             </p>
 
-            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.push("/perusahaan")}
                 disabled={loading}
+                className="w-full sm:w-auto"
               >
                 Batal
               </Button>
-              <Button type="submit" disabled={loading}>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full sm:w-auto"
+              >
                 {loading ? "Menyimpan Laporan..." : "Kirim Laporan CSR"}
               </Button>
             </div>

@@ -61,7 +61,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <span className="text-xl font-extrabold tracking-tight text-foreground">
             CSR<span className="text-primary">nect</span>
           </span>
@@ -75,31 +75,31 @@ export function Navbar() {
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
           <Link
-            href="#peta"
+            href="/#peta"
             className="hover:text-foreground transition-colors"
           >
             Peta Sebaran
           </Link>
           <Link
-            href="#leaderboard"
+            href="/#leaderboard"
             className="hover:text-foreground transition-colors"
           >
             Leaderboard
           </Link>
           <Link
-            href="#laporan"
+            href="/#laporan"
             className="hover:text-foreground transition-colors"
           >
             Laporan Terverifikasi
           </Link>
           <Link
-            href="#matching"
+            href="/#matching"
             className="hover:text-foreground transition-colors"
           >
             Bursa Kebutuhan
           </Link>
           <Link
-            href="#alur"
+            href="/#alur"
             className="hover:text-foreground transition-colors"
           >
             Alur Kerja
@@ -107,7 +107,13 @@ export function Navbar() {
         </nav>
 
         {user ? (
-          <Link href={dashboardHref} className={buttonVariants({ size: "sm" })}>
+          <Link
+            href={dashboardHref}
+            className={buttonVariants({
+              size: "sm",
+              className: "hidden max-w-48 truncate md:inline-flex",
+            })}
+          >
             {user.user_metadata?.full_name || user.email}
           </Link>
         ) : (
@@ -125,9 +131,11 @@ export function Navbar() {
         )}
 
         <button
-          className="md:hidden p-2 text-foreground"
+          className="md:hidden rounded-md p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Menu"
+          aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
         >
           <svg
             className="h-6 w-6"
@@ -155,45 +163,48 @@ export function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="sm:hidden border-b border-border bg-background px-4 py-4 space-y-3">
+        <div
+          id="mobile-navigation"
+          className="md:hidden border-b border-border bg-background px-4 py-4 space-y-3"
+        >
           <div className="flex flex-col space-y-2 text-sm font-medium">
             <Link
-              href="#peta"
+              href="/#peta"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
+              className="rounded px-3 py-2.5 hover:bg-muted"
             >
               Peta Sebaran
             </Link>
             <Link
-              href="#leaderboard"
+              href="/#leaderboard"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
+              className="rounded px-3 py-2.5 hover:bg-muted"
             >
               Leaderboard
             </Link>
             <Link
-              href="#laporan"
+              href="/#laporan"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
+              className="rounded px-3 py-2.5 hover:bg-muted"
             >
               Laporan Terverifikasi
             </Link>
             <Link
-              href="#matching"
+              href="/#matching"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
+              className="rounded px-3 py-2.5 hover:bg-muted"
             >
               Bursa Kebutuhan
             </Link>
             <Link
-              href="#alur"
+              href="/#alur"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-2 py-1.5 rounded hover:bg-muted"
+              className="rounded px-3 py-2.5 hover:bg-muted"
             >
               Alur Kerja
             </Link>
           </div>
-          <div className="pt-2 border-t border-border flex flex-col gap-2">
+          <div className="flex flex-col gap-2 border-t border-border pt-2">
             {user ? (
               <Link
                 href={dashboardHref}
@@ -203,13 +214,25 @@ export function Navbar() {
                 {user.user_metadata?.full_name || user.email}
               </Link>
             ) : (
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className={buttonVariants({ className: "w-full" })}
-              >
-                Daftar Akun Baru
-              </Link>
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className: "w-full",
+                  })}
+                >
+                  Masuk
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={buttonVariants({ className: "w-full" })}
+                >
+                  Daftar Akun Baru
+                </Link>
+              </>
             )}
           </div>
         </div>
